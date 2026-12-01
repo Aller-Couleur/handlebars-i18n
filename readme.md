@@ -197,6 +197,8 @@ npm i handlebars-i18n-cli --save-dev
 - [`isFuture`](#isfuture)
 - [`isPast`](#ispast)
 
+---
+
 ### `__`
 
 Returns the phrase associated with the given key for the selected language. `__` will take all options
