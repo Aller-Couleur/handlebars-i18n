@@ -57,6 +57,10 @@
       standard: {},
       custom: {}
     },
+    PercentFormat: {
+      standard: {},
+      custom: {}
+    },
     PriceFormat: {
       standard: {
         all: {style: 'currency', currency: 'EUR'}
@@ -150,10 +154,10 @@
       return false;
     }
 
-    if (!['DateTimeFormat', 'RelativeTimeFormat', 'NumberFormat', 'PriceFormat'].includes(typeOfFormat)) {
+    if (!['DateTimeFormat', 'RelativeTimeFormat', 'NumberFormat', 'PercentFormat', 'PriceFormat'].includes(typeOfFormat)) {
       console.error('@ handlebars-i18n.configure(): Invalid argument <' + typeOfFormat + '>. ' +
         'Second argument must be a string with the options key. ' +
-        'Use either "DateTimeFormat", "RelativeTimeFormat", "NumberFormat", or "PriceFormat".');
+        'Use either "DateTimeFormat", "RelativeTimeFormat", "NumberFormat", "PercentFormat", or "PriceFormat".');
       return false;
     }
 
@@ -348,7 +352,7 @@
      *
      * @param langOrArr : string – the language key like 'fr' or 'all' for all languages
      *                 | array – an array with multiple options
-     * @param typeOfFormat : string - DateTimeFormat | NumberFormat | PriceFormat
+     * @param typeOfFormat : string - DateTimeFormat | NumberFormat | PercentFormat | PriceFormat
      * @param options : object - the options object
      */
     configure: function (langOrArr, typeOfFormat, options, customFormatName) {
@@ -773,6 +777,32 @@
 
           const priceFormat = new Intl.NumberFormat(i18next.language, opts);
           return priceFormat.format(number);
+        }
+      );
+      handlebars.registerHelper('_percent',
+        /**
+         * formats a given number as a percentage by internationalization options
+         *
+         * the input value is expected as a fraction, e.g. 0.5 for 50%
+         *
+         * use with preset: {{_percent 0.5}}
+         * or with individual option parameters: {{_percent 0.157 maximumFractionDigits=1}}
+         *
+         * @link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/NumberFormat
+         *
+         * @param number : number
+         * @param options
+         * @returns {*}
+         */
+        function (number, options) {
+
+          const opts = {
+            style: 'percent',
+            ...__configLookup(options, i18next.language, optionsConf.PercentFormat)
+          };
+
+          const percentFormat = new Intl.NumberFormat(i18next.language, opts);
+          return percentFormat.format(number);
         }
       );
       handlebars.registerHelper('_price',

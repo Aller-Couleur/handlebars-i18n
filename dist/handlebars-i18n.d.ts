@@ -152,6 +152,31 @@ export type NumberFormatConfiguration = [
     CustomFormatName?
 ];
 
+export type PercentFormatConfiguration = [
+    "all" | LocaleCode | LanguageCode,
+    "PercentFormat",
+    {
+      localeMatcher?: localeMatcher,
+      style?: style,
+      numberingSystem?: numberingSystem,
+      unitDisplay?: unitDisplay,
+      roundingPriority?: roundingPriority,
+      roundingMode?: roundingMode,
+      trailingZeroDisplay?: trailingZeroDisplay,
+      notation?: notation;
+      compactDisplay?: compactDisplay,
+      useGrouping?: useGrouping,
+      signDisplay?: signDisplay,
+      minimumIntegerDigits?: number,
+      maximumFractionDigits?: number,
+      minimumFractionDigits?: number,
+      maximumSignificantDigits?: number,
+      minimumSignificantDigits?: number,
+      roundingIncrement?: number
+    },
+    CustomFormatName?
+];
+
 export type PriceFormatConfiguration = [
     "all" | LocaleCode | LanguageCode,
     "PriceFormat",
@@ -214,7 +239,7 @@ export type RelativeTimeFormatConfiguration = [
 ];
 
 
-type Configuration = NumberFormatConfiguration | PriceFormatConfiguration | DateTimeFormatConfiguration | RelativeTimeFormatConfiguration;
+type Configuration = NumberFormatConfiguration | PercentFormatConfiguration | PriceFormatConfiguration | DateTimeFormatConfiguration | RelativeTimeFormatConfiguration;
 
 export function init(overrideHndlbrs?: Handlebars, overrideI18n?: i18n.i18n): Handlebars;
 export function reset(): true;
@@ -224,6 +249,12 @@ export function configure(
     typeOfFormat: NumberFormatConfiguration[1],
     options: NumberFormatConfiguration[2],
     customFormatname?: NumberFormatConfiguration[3]
+): boolean;
+export function configure(
+    lang: PercentFormatConfiguration[0],
+    typeOfFormat: PercentFormatConfiguration[1],
+    options: PercentFormatConfiguration[2],
+    customFormatname?: PercentFormatConfiguration[3]
 ): boolean;
 export function configure(
     lang: PriceFormatConfiguration[0],
