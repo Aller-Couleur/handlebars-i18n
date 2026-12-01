@@ -73,8 +73,20 @@
 {{!-- Number with a specific format attribute --}}
 {{_num 3.1415926 maximumFractionDigits=2}}
 
-{{!-- Number and attribute given through handlebars variables --}}
-{{_num mynumber maximumFractionDigits=myMaxDigits}}
+{{!-- Number with custom configuration subset custom-num --}}
+{{_num 3.1415926 format="custom-num"}}
+
+
+{{!-- # Percentage representation ( _percent ) --}}
+
+{{!-- Percentage as configured for all languages --}}
+{{_percent 0.157}}
+
+{{!-- Percentage with specific format attributes --}}
+{{_percent 0.5 minimumFractionDigits=0}}
+
+{{!-- Percentage with custom configuration subset custom-percent --}}
+{{_percent 0.1574 format="custom-percent"}}
 
 
 {{!-- # Price representation ( _price ) --}}
@@ -85,8 +97,8 @@
 {{!-- Price with specific format attributes --}}
 {{_price 1000.99 currency="JPY" minimumFractionDigits=0}}
 
-{{!-- Price given through a handlebars variable --}}
-{{_price myPrice currency="DKK"}}
+{{!-- Price with custom configuration subset custom-price --}}
+{{_price 9999.99 format="custom-price"}}
 
 
 {{!-- # Date representation ( _date ) --}}

@@ -64,9 +64,6 @@ const data = {
 	sayWhat: "handlebars-i18n",
 	holdKey3: "key3WithCount",
 	holdKey4: "key4",
-	mynumber: 33.333,
-	myMaxDigits: 1,
-	myPrice: 12.99,
 	myDate: "2020-03-11T03:24:00"
 };
 
@@ -79,6 +76,21 @@ HandlebarsI18n.init(myHandlebarsInstance, myI18nInstance);
 HandlebarsI18n.configure([
 	// generic configuration for all languages for number representation:
 	[ "all", "NumberFormat", { minimumFractionDigits: 2 } ],
+
+	// generic configuration for all languages for percentage representation:
+	[ "all", "PercentFormat", { maximumFractionDigits: 1 } ],
+
+	// custom formats for numbers:
+	[ "en-GB", "NumberFormat", { maximumFractionDigits: 4 }, "custom-num" ],
+	[ "de", "NumberFormat", { maximumFractionDigits: 4 }, "custom-num" ],
+
+	// custom formats for percentages:
+	[ "en-GB", "PercentFormat", { maximumFractionDigits: 2 }, "custom-percent" ],
+	[ "de", "PercentFormat", { maximumFractionDigits: 2 }, "custom-percent" ],
+
+	// custom formats for prices:
+	[ "en-GB", "PriceFormat", { currency: "DKK" }, "custom-price" ],
+	[ "de", "PriceFormat", { currency: "DKK" }, "custom-price" ],
 
 	// generic configurations per language for price representation:
 	[ "en-GB", "PriceFormat", { currency: "USD" } ],

@@ -63,9 +63,6 @@ let data = {
   sayWhat: 'handlebars-i18n',
   holdKey3: 'key3WithCount',
   holdKey4: 'key4',
-  mynumber: 33.333,
-  myMaxDigits: 1,
-  myPrice: 12.99,
   myDate: '2020-03-11T03:24:00'
 };
 
@@ -74,6 +71,17 @@ HandlebarsI18n.init();
 HandlebarsI18n.configure([
   // generic configuration for all languages for number representation:
   ['all', 'NumberFormat', {minimumFractionDigits: 2}],
+  // generic configuration for all languages for percentage representation:
+  ['all', 'PercentFormat', {maximumFractionDigits: 1}],
+  // custom formats for numbers:
+  ['en', 'NumberFormat', {maximumFractionDigits: 4}, 'custom-num'],
+  ['de', 'NumberFormat', {maximumFractionDigits: 4}, 'custom-num'],
+  // custom formats for percentages:
+  ['en', 'PercentFormat', {maximumFractionDigits: 2}, 'custom-percent'],
+  ['de', 'PercentFormat', {maximumFractionDigits: 2}, 'custom-percent'],
+  // custom formats for prices:
+  ['en', 'PriceFormat', {currency: 'DKK'}, 'custom-price'],
+  ['de', 'PriceFormat', {currency: 'DKK'}, 'custom-price'],
   // generic configurations per language for price representation:
   ['en', 'PriceFormat', {currency: 'USD'}],
   ['de', 'PriceFormat', {currency: 'EUR'}],
@@ -142,7 +150,15 @@ const sections = [
     examples: [
       ['Number as configured for all languages', '{{_num 7000}}'],
       ['Number with a specific format attribute', '{{_num 3.1415926 maximumFractionDigits=2}}'],
-      ['Number and attribute given through handlebars variables', '{{_num mynumber maximumFractionDigits=myMaxDigits}}']
+      ['Number with custom configuration subset custom-num', '{{_num 3.1415926 format="custom-num"}}']
+    ]
+  },
+  {
+    title: 'Percentage representation ( _percent )',
+    examples: [
+      ['Percentage as configured for all languages', '{{_percent 0.157}}'],
+      ['Percentage with specific format attributes', '{{_percent 0.5 minimumFractionDigits=0}}'],
+      ['Percentage with custom configuration subset custom-percent', '{{_percent 0.1574 format="custom-percent"}}']
     ]
   },
   {
@@ -150,7 +166,7 @@ const sections = [
     examples: [
       ['Price as configured per language', '{{_price 9999.99}}'],
       ['Price with specific format attributes', '{{_price 1000.99 currency="JPY" minimumFractionDigits=0}}'],
-      ['Price given through a handlebars variable', '{{_price myPrice currency="DKK"}}']
+      ['Price with custom configuration subset custom-price', '{{_price 9999.99 format="custom-price"}}']
     ]
   },
   {
