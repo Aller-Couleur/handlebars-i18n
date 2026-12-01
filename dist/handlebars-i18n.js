@@ -572,6 +572,8 @@
           if (typeof dateInput !== 'number' && typeof dateInput !== 'string')
             throw new Error('@ handlebars-i18n: invalid first argument "dateInput" was given for _dateAdd.');
 
+          offset = __numberify(offset);
+
           if (typeof offset !== 'number')
             throw new Error('@ handlebars-i18n: invalid second argument "offset" was given for _dateAdd.');
 
@@ -729,6 +731,7 @@
          * When no date second is given, it will compare against the current date.
          *
          * @param initialDate
+         * @param compareDate
          * @returns {boolean}
          */
         function (initialDate, compareDate) {
