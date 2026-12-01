@@ -320,6 +320,23 @@
     return dateFormat.format(dateA) + separator + dateFormat.format(dateB);
   }
 
+  /**
+   *
+   * @param hash
+   * @returns {*|number}
+   * @private
+   */
+  function __numberify(hash) {
+    if (
+      typeof hash === "string" &&
+      hash !== "" &&
+      !Number.isNaN(Number(hash))
+    )
+      return Number(hash);
+
+    return hash;
+  }
+
 
   /*************************************
    * PUBLIC INTERFACE
@@ -414,13 +431,7 @@
           // Coerce a numeric-string count (e.g. from JSON, DOM attributes,
           // or query strings) to a Number, since i18next only runs plural
           // resolution when opt.count is a non-string value.
-          if (
-            typeof hash.count === "string" &&
-            hash.count !== "" &&
-            !Number.isNaN(Number(hash.count))
-          ) {
-            hash.count = Number(hash.count);
-          }
+          hash.count = __numberify(hash.count);
 
           // Force object/array return if needed
           const result = (typeof i18next !== "undefined")
@@ -458,13 +469,7 @@
           // Coerce a numeric-string count (e.g. from JSON, DOM attributes,
           // or query strings) to a Number, since i18next only runs plural
           // resolution when opt.count is a non-string value.
-          if (
-            typeof hash.count === "string" &&
-            hash.count !== "" &&
-            !Number.isNaN(Number(hash.count))
-          ) {
-            hash.count = Number(hash.count);
-          }
+          hash.count = __numberify(hash.count);
 
           const translate = (k) => {
             const result = i18next.t(k, { ...hash, returnObjects: true });
