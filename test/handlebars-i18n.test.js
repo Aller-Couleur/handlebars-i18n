@@ -1317,6 +1317,77 @@ describe('handlebars-i18n Tests', function () {
   });
 
 
+  /****************************************
+   Tests against function _percent
+   ****************************************/
+
+  it('_percent should return percent format without fraction digits when language is "en"', function () {
+    HandlebarsI18n.reset();
+    i18next.changeLanguage('en');
+    const res = hI18n.helpers._percent(0.5, {hash: {}});
+    assert.equal('50%', res);
+  });
+
+  it('_percent should return percent format without fraction digits when language is "de"', function () {
+    HandlebarsI18n.reset();
+    i18next.changeLanguage('de');
+    const res = hI18n.helpers._percent(0.5, {hash: {}});
+    assert.equal('50 %', res);
+  });
+
+  it('_percent should round to a whole percent when language is "en" (Intl default)', function () {
+    HandlebarsI18n.reset();
+    i18next.changeLanguage('en');
+    const res = hI18n.helpers._percent(0.157, {hash: {}});
+    assert.equal('16%', res);
+  });
+
+  it('_percent should return one fraction digit when maximumFractionDigits=1 and language is "en"', function () {
+    HandlebarsI18n.reset();
+    i18next.changeLanguage('en');
+    const res = hI18n.helpers._percent(0.157, {hash: {maximumFractionDigits: 1}});
+    assert.equal('15.7%', res);
+  });
+
+  it('_percent should return one fraction digit when maximumFractionDigits=1 and language is "de"', function () {
+    HandlebarsI18n.reset();
+    i18next.changeLanguage('de');
+    const res = hI18n.helpers._percent(0.157, {hash: {maximumFractionDigits: 1}});
+    assert.equal('15,7 %', res);
+  });
+
+  it('_percent should return no fraction digits when minimumFractionDigits=0 and language is "en"', function () {
+    HandlebarsI18n.reset();
+    i18next.changeLanguage('en');
+    const res = hI18n.helpers._percent(0.5, {hash: {minimumFractionDigits: 0}});
+    assert.equal('50%', res);
+  });
+
+  it('_percent when called after configure() with standard PercentFormat should use the configured options', function () {
+    HandlebarsI18n.reset();
+    HandlebarsI18n.configure('en', 'PercentFormat', {maximumFractionDigits: 1});
+    i18next.changeLanguage('en');
+    const res = hI18n.helpers._percent(0.157, {hash: {}});
+    assert.equal('15.7%', res);
+  });
+
+  it('_percent when called after configure() with custom PercentFormat should use the custom options', function () {
+    HandlebarsI18n.reset();
+    HandlebarsI18n.configure('en', 'PercentFormat', {maximumFractionDigits: 1}, 'my-custom-format');
+    i18next.changeLanguage('en');
+    const res = hI18n.helpers._percent(0.157, {hash: {format: 'my-custom-format'}});
+    assert.equal('15.7%', res);
+  });
+
+  it('_percent should return Intl standard format after reset() being called', function () {
+    HandlebarsI18n.configure('en', 'PercentFormat', {maximumFractionDigits: 1});
+    i18next.changeLanguage('en');
+    HandlebarsI18n.reset();
+    const res = hI18n.helpers._percent(0.157, {hash: {}});
+    assert.equal('16%', res);
+  });
+
+
   /********************************************************************
    Tests for custom format configurations for function _price
    ********************************************************************/

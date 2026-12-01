@@ -276,14 +276,21 @@
     <h2>Number representation <span class="helpers"><code>_num</code></span></h2>
     <div class="example" data-hbs='{{_num 7000}}' data-desc="Number as configured for all languages"></div>
     <div class="example" data-hbs='{{_num 3.1415926 maximumFractionDigits=2}}' data-desc="Number with a specific format attribute"></div>
-    <div class="example" data-hbs='{{_num mynumber maximumFractionDigits=myMaxDigits}}' data-desc="Number and attribute given through handlebars variables"></div>
+    <div class="example" data-hbs='{{_num 3.1415926 format="custom-num"}}' data-desc="Number with custom configuration subset custom-num"></div>
+  </section>
+
+  <section class="card">
+    <h2>Percentage representation <span class="helpers"><code>_percent</code></span></h2>
+    <div class="example" data-hbs='{{_percent 0.157}}' data-desc="Percentage as configured for all languages"></div>
+    <div class="example" data-hbs='{{_percent 0.5 minimumFractionDigits=0}}' data-desc="Percentage with specific format attributes"></div>
+    <div class="example" data-hbs='{{_percent 0.1574 format="custom-percent"}}' data-desc="Percentage with custom configuration subset custom-percent"></div>
   </section>
 
   <section class="card">
     <h2>Price representation <span class="helpers"><code>_price</code></span></h2>
     <div class="example" data-hbs='{{_price 9999.99}}' data-desc="Price as configured per language"></div>
     <div class="example" data-hbs='{{_price 1000.99 currency="JPY" minimumFractionDigits=0}}' data-desc="Price with specific format attributes"></div>
-    <div class="example" data-hbs='{{_price myPrice currency="DKK"}}' data-desc="Price given through a handlebars variable"></div>
+    <div class="example" data-hbs='{{_price 9999.99 format="custom-price"}}' data-desc="Price with custom configuration subset custom-price"></div>
   </section>
 
   <section class="card">
@@ -373,9 +380,6 @@
     sayWhat: 'handlebars-i18n',
     holdKey3: 'key3WithCount',
     holdKey4: 'key4',
-    mynumber: 33.333,
-    myMaxDigits: 1,
-    myPrice: 12.99,
     myDate: '2020-03-11T03:24:00'
   };
 
@@ -384,6 +388,17 @@
   HandlebarsI18n.configure([
     // generic configuration for number representation in all languages :
     ['all', 'NumberFormat', {minimumFractionDigits: 2}],
+    // generic configuration for percentage representation in all languages :
+    ['all', 'PercentFormat', {maximumFractionDigits: 1}],
+    // custom formats for numbers:
+    ['en', 'NumberFormat', {maximumFractionDigits: 4}, 'custom-num'],
+    ['de', 'NumberFormat', {maximumFractionDigits: 4}, 'custom-num'],
+    // custom formats for percentages:
+    ['en', 'PercentFormat', {maximumFractionDigits: 2}, 'custom-percent'],
+    ['de', 'PercentFormat', {maximumFractionDigits: 2}, 'custom-percent'],
+    // custom formats for prices:
+    ['en', 'PriceFormat', {currency: 'DKK'}, 'custom-price'],
+    ['de', 'PriceFormat', {currency: 'DKK'}, 'custom-price'],
     // generic configurations per language for price representation:
     ['en', 'PriceFormat', {currency: 'USD'}],
     ['de', 'PriceFormat', {currency: 'EUR'}],

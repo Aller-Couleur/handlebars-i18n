@@ -184,6 +184,7 @@ npm i handlebars-i18n-cli --save-dev
 **Numbers & prices**
 
 - [`_num`](#_num)
+- [`_percent`](#_percent)
 - [`_price`](#_price)
 
 **Dates**
@@ -195,6 +196,8 @@ npm i handlebars-i18n-cli --save-dev
 - [`_dateRel`](#_daterel)
 - [`isFuture`](#isfuture)
 - [`isPast`](#ispast)
+
+---
 
 ### `__`
 
@@ -543,6 +546,32 @@ in [handlebars-i18n.d.ts](./dist/handlebars-i18n.d.ts).
 
 ---
 
+### `_percent`
+
+Outputs a formatted percentage according to the language specific conventions of number representation.
+The input value is expected as a fraction, e.g. `0.5` for 50%.
+
+```hbs
+{{_percent 0.5}}
+```
+
+* output: en → **50%** | de → **50 %**
+
+**Additional arguments for formatting:**
+
+You can add multiple arguments for individual formatting.
+See [Intl NumberFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat)
+for your option arguments. Alternatively check this repo’s TS types
+in [handlebars-i18n.d.ts](./dist/handlebars-i18n.d.ts).
+
+```hbs
+{{_percent 0.157 maximumFractionDigits=1}}
+```
+
+* output: en → **15.7%** | de → **15,7 %**
+
+---
+
 ### `_price`
 
 Outputs a formatted currency string according to the language specific conventions of price representation.
@@ -576,7 +605,7 @@ HandlebarsI18n.configure("all", "DateTimeFormat", {timeZone: "America/Los_Angele
 ```
 
 First argument is the language shortcode or `"all"` for all languages. Second is the format option you want to
-address (`DateTimeFormat`, `RelativeTimeFormat`, `NumberFormat`, or `PriceFormat`). Third argument is the options object
+address (`DateTimeFormat`, `RelativeTimeFormat`, `NumberFormat`, `PercentFormat`, or `PriceFormat`). Third argument is the options object
 with the specific settings.
 
 **Examples for generic settings:**

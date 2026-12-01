@@ -57,6 +57,10 @@
       standard: {},
       custom: {}
     },
+    PercentFormat: {
+      standard: {},
+      custom: {}
+    },
     PriceFormat: {
       standard: {
         all: {style: 'currency', currency: 'EUR'}
@@ -150,10 +154,10 @@
       return false;
     }
 
-    if (!['DateTimeFormat', 'RelativeTimeFormat', 'NumberFormat', 'PriceFormat'].includes(typeOfFormat)) {
+    if (!['DateTimeFormat', 'RelativeTimeFormat', 'NumberFormat', 'PercentFormat', 'PriceFormat'].includes(typeOfFormat)) {
       console.error('@ handlebars-i18n.configure(): Invalid argument <' + typeOfFormat + '>. ' +
         'Second argument must be a string with the options key. ' +
-        'Use either "DateTimeFormat", "RelativeTimeFormat", "NumberFormat", or "PriceFormat".');
+        'Use either "DateTimeFormat", "RelativeTimeFormat", "NumberFormat", "PercentFormat", or "PriceFormat".');
       return false;
     }
 
@@ -320,6 +324,23 @@
     return dateFormat.format(dateA) + separator + dateFormat.format(dateB);
   }
 
+  /**
+   *
+   * @param hash
+   * @returns {*|number}
+   * @private
+   */
+  function __numberify(hash) {
+    if (
+      typeof hash === "string" &&
+      hash !== "" &&
+      !Number.isNaN(Number(hash))
+    )
+      return Number(hash);
+
+    return hash;
+  }
+
 
   /*************************************
    * PUBLIC INTERFACE
@@ -331,7 +352,7 @@
      *
      * @param langOrArr : string – the language key like 'fr' or 'all' for all languages
      *                 | array – an array with multiple options
-     * @param typeOfFormat : string - DateTimeFormat | NumberFormat | PriceFormat
+     * @param typeOfFormat : string - DateTimeFormat | NumberFormat | PercentFormat | PriceFormat
      * @param options : object - the options object
      */
     configure: function (langOrArr, typeOfFormat, options, customFormatName) {
@@ -414,13 +435,7 @@
           // Coerce a numeric-string count (e.g. from JSON, DOM attributes,
           // or query strings) to a Number, since i18next only runs plural
           // resolution when opt.count is a non-string value.
-          if (
-            typeof hash.count === "string" &&
-            hash.count !== "" &&
-            !Number.isNaN(Number(hash.count))
-          ) {
-            hash.count = Number(hash.count);
-          }
+          hash.count = __numberify(hash.count);
 
           // Force object/array return if needed
           const result = (typeof i18next !== "undefined")
@@ -458,13 +473,7 @@
           // Coerce a numeric-string count (e.g. from JSON, DOM attributes,
           // or query strings) to a Number, since i18next only runs plural
           // resolution when opt.count is a non-string value.
-          if (
-            typeof hash.count === "string" &&
-            hash.count !== "" &&
-            !Number.isNaN(Number(hash.count))
-          ) {
-            hash.count = Number(hash.count);
-          }
+          hash.count = __numberify(hash.count);
 
           const translate = (k) => {
             const result = i18next.t(k, { ...hash, returnObjects: true });
@@ -566,6 +575,8 @@
 
           if (typeof dateInput !== 'number' && typeof dateInput !== 'string')
             throw new Error('@ handlebars-i18n: invalid first argument "dateInput" was given for _dateAdd.');
+
+          offset = __numberify(offset);
 
           if (typeof offset !== 'number')
             throw new Error('@ handlebars-i18n: invalid second argument "offset" was given for _dateAdd.');
@@ -724,6 +735,7 @@
          * When no date second is given, it will compare against the current date.
          *
          * @param initialDate
+         * @param compareDate
          * @returns {boolean}
          */
         function (initialDate, compareDate) {
@@ -765,6 +777,32 @@
 
           const priceFormat = new Intl.NumberFormat(i18next.language, opts);
           return priceFormat.format(number);
+        }
+      );
+      handlebars.registerHelper('_percent',
+        /**
+         * formats a given number as a percentage by internationalization options
+         *
+         * the input value is expected as a fraction, e.g. 0.5 for 50%
+         *
+         * use with preset: {{_percent 0.5}}
+         * or with individual option parameters: {{_percent 0.157 maximumFractionDigits=1}}
+         *
+         * @link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/NumberFormat
+         *
+         * @param number : number
+         * @param options
+         * @returns {*}
+         */
+        function (number, options) {
+
+          const opts = {
+            style: 'percent',
+            ...__configLookup(options, i18next.language, optionsConf.PercentFormat)
+          };
+
+          const percentFormat = new Intl.NumberFormat(i18next.language, opts);
+          return percentFormat.format(number);
         }
       );
       handlebars.registerHelper('_price',
