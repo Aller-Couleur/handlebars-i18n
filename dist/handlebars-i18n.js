@@ -16,16 +16,17 @@
   if (typeof exports === 'object' && typeof module === 'object') {
     const Handlebars = require('handlebars'),
       i18next = require('i18next'),
-      Intl = require('intl'),
       RelativeTimeFormat = require('relative-time-format');
     module.exports = factory(
       Handlebars,
       i18next,
-      Intl,
+      globalThis.Intl, // built-in Intl (Node.js ships full ICU data since v13)
       RelativeTimeFormat,
       process?.env?.NODE_ENV === 'TEST');
   } else if (typeof define === 'function' && define.amd)
-    define(['Handlebars', 'i18next', 'Intl'], factory);
+    define(['Handlebars', 'i18next'], function (Handlebars, i18next) {
+      return factory(Handlebars, i18next, globalThis.Intl);
+    });
   else if (typeof root.Handlebars === 'object'
     && typeof root.i18next === 'object'
     && typeof root.Intl === 'object')

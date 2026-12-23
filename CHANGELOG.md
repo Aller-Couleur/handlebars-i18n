@@ -5,6 +5,7 @@
 
 * **deps:** `i18next` moved from `dependencies` to `peerDependencies` with range `^26.5.11 || ^27.0.0`. Projects on i18next 27 no longer get a second, nested copy of i18next 26, which broke the types of `init()` (TS2345) and could bind the helpers to a different i18next instance than the project's own ([#121](https://github.com/aller-couleur/handlebars-i18n/issues/121))
 * **deps:** `handlebars` moved from `dependencies` to `peerDependencies` with range `^4.7.10`. Projects with a handlebars version below 4.7.10 pinned no longer get a second, nested copy, on which `HandlebarsI18n.init()` (without arguments) registered the helpers, so templates failed with `Missing helper: "__"`, and whose global `Handlebars` type declarations conflicted with the project's own (TS6200)
+* **intl:** in Node.js, the helpers now use the built-in `Intl` instead of the `intl` polyfill package, which is removed from `dependencies` and `peerDependencies`. `require("intl")` always returned the polyfill, even where Node.js has a built-in `Intl`, so `NumberFormat` options from the type definitions were ignored (`notation`, `signDisplay`, `roundingMode`, …) or threw (`style: "unit"`), and `"2-digit"` date parts and the AM/PM marker were dropped
 
 
 ### Notes
@@ -14,6 +15,8 @@
 * i18next 27 requires Node.js 22 or later. On older Node.js versions, keep using i18next 26.
 * With i18next 27, a `/` in an interpolated value is no longer escaped as `&#x2F;`. This is i18next's own default and follows the i18next version installed in your project.
 * `compatibilityJSON` was removed from the examples and the readme: i18next 27 no longer accepts it, and in i18next 26 it already had no effect.
+* With the built-in `Intl`, output in Node.js can change for templates that relied on the polyfill's formatting. For example, `{{_date "[1995,11,1]" year="2-digit" month="2-digit" day="2-digit"}}` now gives `12/01/95` (was `12/1/95`), times include `AM`/`PM` in English, and `_dateRange` collapses shared parts (`January 10 – 12`). Built-in `formatRange` separates the dash with thin spaces (U+2009).
+* `_dateRel` and `_dateDiff` no longer throw for an unknown but well-formed language code. Like all other helpers, they fall back to the default locale. Malformed codes (such as `en_US`) throw a `RangeError`. For invalid dates and numbers, the helpers now throw the built-in `RangeError` instead of the polyfill's error messages.
 
 ## [1.5.1](https://github.com/fwalzel/handlebars-i18n/compare/1.5.0...1.5.1) (2022-10-19)
 

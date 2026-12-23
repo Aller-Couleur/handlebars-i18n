@@ -444,8 +444,8 @@ Outputs a date range string, formatted according to the language specific conven
 
 By default `_dateRange` relies on [`Intl.DateTimeFormat.prototype.formatRange`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatRange),
 which collapses the shared parts of both dates according to locale conventions (e.g. **Jan 10 – 12, 2021** instead of
-**Jan 10, 2021 – Jan 12, 2021**). In environments where `formatRange` is unavailable (such as the `intl` polyfill used
-as a fallback in Node), both dates are formatted individually and joined with a default separator (`" – "`) instead.
+**Jan 10, 2021 – Jan 12, 2021**). In environments where `formatRange` is unavailable (very old browsers), both dates
+are formatted individually and joined with a default separator (`" – "`) instead.
 
 An optional third argument lets you define a custom separator string. When given, both dates are always formatted
 individually (without collapsing) and joined with that separator:
