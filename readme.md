@@ -30,8 +30,13 @@ via [Intl](https://developer.mozilla.org/de/docs/Web/JavaScript/Reference/Global
 ## Install
 
 ```sh
-npm i handlebars-i18n
+npm i handlebars-i18n i18next
 ```
+
+`i18next` is a peer dependency, supported in versions `^26.5.11 || ^27.0.0`. handlebars-i18n uses the i18next installed
+in your project, so it shares one copy (and one set of types) with your own code. npm 7+ and pnpm install the peer
+automatically when it is missing; with Yarn, add `i18next` to your dependencies yourself. Note that i18next 27 requires
+Node.js 22 or later; on older Node.js versions use i18next 26.
 
 ## Import
 
@@ -91,8 +96,7 @@ i18next.init({
       }
     }
   },
-  lng: "en",
-  compatibilityJSON: 'v4'
+  lng: "en"
 });
 ```
 
@@ -151,7 +155,7 @@ Finally use in template:
 
 :point_right: See the *examples folder* in the repo for more use cases and details.
 
-- Open `examples/browser-example/index.html` in your web browser to see an implementation with a simple UI.
+- Open [examples/browser-example/index.html](examples/browser-example/index.html) in your web browser to see an implementation with a simple UI.
 - Prompt `npm run example:js` from the root of this repo to log a very basic node example to console.
 - Prompt `npm run example:ts` to compile and log a typescript example.
 
@@ -181,12 +185,6 @@ npm i handlebars-i18n-cli --save-dev
 - [`_locale`](#_locale)
 - [`localeIs`](#localeis)
 
-**Numbers & prices**
-
-- [`_num`](#_num)
-- [`_percent`](#_percent)
-- [`_price`](#_price)
-
 **Dates**
 
 - [`_date`](#_date)
@@ -196,6 +194,12 @@ npm i handlebars-i18n-cli --save-dev
 - [`_dateRel`](#_daterel)
 - [`isFuture`](#isfuture)
 - [`isPast`](#ispast)
+
+**Numbers & prices**
+
+- [`_num`](#_num)
+- [`_percent`](#_percent)
+- [`_price`](#_price)
 
 ---
 
@@ -249,8 +253,6 @@ The i18next resource:
   }
 }, ...
 ```
-
-Note: For plurals to work, `compatibilityJSON: 'v4'` must be set in the i18next `init` options (it is the default in current i18next versions) — this option selects i18next’s JSON resource format, and `v4` resolves plural suffixes like `_one` / `_other` via `Intl.PluralRules` categories instead of the legacy `_plural` suffix used by `v2`/`v3`.
 
 **Override the globally selected language**
 

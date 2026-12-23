@@ -663,10 +663,20 @@ describe('handlebars-i18n Tests', function () {
   });
 
   it('expect _dateRel to throw error when called with non-existent language shortcode', function () {
-    i18next.changeLanguage('invalid');
-    expect(function () {
-      hI18n.helpers._dateRel(1, {hash: {localeMatcher: "best fit", numeric: "always", style: "long", unit: "day"}})
-    }).to.throw('No locale data passed');
+    // Use a dedicated instance: the shared module-level instance carries
+    // options from earlier tests (e.g. supportedLngs), under which i18next
+    // falls back to another language instead of setting 'invalid'.
+    const isolatedI18n = i18next.createInstance();
+    isolatedI18n.init({lng: 'en', resources: {}});
+    isolatedI18n.changeLanguage('invalid');
+    const hI18nIsolated = HandlebarsI18n.init(null, isolatedI18n);
+    try {
+      expect(function () {
+        hI18nIsolated.helpers._dateRel(1, {hash: {localeMatcher: "best fit", numeric: "always", style: "long", unit: "day"}})
+      }).to.throw('No locale data passed');
+    } finally {
+      HandlebarsI18n.init(null, i18next);
+    }
   });
 
   it('expect _dateRel to return \'in 1 hour\' when called with \'en\' and first parameter being 1', function () {
@@ -1597,6 +1607,66 @@ describe('handlebars-i18n Private helper Function Tests (in production not expor
     const dateB = HandlebarsI18n.private.createDateObj('2021-01-12');
     const result = HandlebarsI18n.private.formatDateRange('en', {}, dateA, dateB, ' to ');
     expect(result).to.equal('1/10/2021 to 1/12/2021');
+  });
+
+});
+
+describe('handlebars-i18n with an i18next instance passed to init()', () => {
+
+  // A separate instance (as created by the consuming project) must be used
+  // by all helpers that read from i18next, instead of the module-level one.
+  const ownI18n = i18next.createInstance();
+  let hbs;
+
+  before(() => {
+    ownI18n.init({
+      lng: 'en',
+      resources: {
+        en: {translation: {greeting: 'Hello {{name}}', items: ['a', 'b'], onlyOwn: 'only in own instance'}},
+        de: {translation: {greeting: 'Hallo {{name}}'}}
+      }
+    });
+    hbs = HandlebarsI18n.init(Handlebars.create(), ownI18n);
+  });
+
+  after(() => {
+    // restore the module-level instance for any test that runs afterwards
+    HandlebarsI18n.init(null, i18next);
+  });
+
+  it('__ should translate with the passed instance', () => {
+    const res = hbs.compile('{{__ "greeting" name="World"}}')();
+    assert.equal(res, 'Hello World');
+  });
+
+  it('__ should return objects from the passed instance (returnObjects)', () => {
+    const res = hbs.compile('{{#each (__ "items")}}{{this}};{{/each}}')();
+    assert.equal(res, 'a;b;');
+  });
+
+  it('__fallback should resolve a fallback key with the passed instance', () => {
+    const res = hbs.compile('{{__fallback "missing" fallbackKey="greeting" name="Fallback"}}')();
+    assert.equal(res, 'Hello Fallback');
+  });
+
+  it('keyExists should check keys in the passed instance', () => {
+    assert.isTrue(hbs.helpers.keyExists('onlyOwn'));
+    assert.isFalse(hbs.helpers.keyExists('key1'));
+  });
+
+  it('_locale and localeIs should follow language changes of the passed instance', () => {
+    ownI18n.changeLanguage('de');
+    assert.equal(hbs.helpers._locale(), 'de');
+    assert.isTrue(hbs.helpers.localeIs('de'));
+    assert.equal(hbs.compile('{{__ "greeting" name="Welt"}}')(), 'Hallo Welt');
+    ownI18n.changeLanguage('en');
+  });
+
+  it('__ should not depend on the i18next version for values without characters escaped differently', () => {
+    // i18next 27 no longer escapes "/" as "&#x2F;" in interpolated values (v26 does);
+    // this is i18next's own behavior, so only version-independent output is asserted here.
+    const res = hbs.compile('{{__ "greeting" name="<b>"}}')();
+    assert.equal(res, 'Hello &lt;b&gt;');
   });
 
 });

@@ -1,3 +1,18 @@
+# [1.13.0](https://github.com/aller-couleur/handlebars-i18n/compare/1.12.0...1.13.0) (unreleased)
+
+
+### Bug Fixes
+
+* **deps:** `i18next` moved from `dependencies` to `peerDependencies` with range `^26.5.11 || ^27.0.0`. Projects on i18next 27 no longer get a second, nested copy of i18next 26, which broke the types of `init()` (TS2345) and could bind the helpers to a different i18next instance than the project's own ([#121](https://github.com/aller-couleur/handlebars-i18n/issues/121))
+
+
+### Notes
+
+* npm 7+ and pnpm install the peer dependency automatically; with Yarn, add `i18next` to your project's dependencies.
+* i18next 27 requires Node.js 22 or later. On older Node.js versions, keep using i18next 26.
+* With i18next 27, a `/` in an interpolated value is no longer escaped as `&#x2F;`. This is i18next's own default and follows the i18next version installed in your project.
+* `compatibilityJSON` was removed from the examples and the readme: i18next 27 no longer accepts it, and in i18next 26 it already had no effect.
+
 ## [1.5.1](https://github.com/fwalzel/handlebars-i18n/compare/1.5.0...1.5.1) (2022-10-19)
 
 
