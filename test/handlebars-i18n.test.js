@@ -420,7 +420,7 @@ describe('handlebars-i18n Tests', function () {
   it('expect _date to throw error when called with invalid date parameter', function () {
     expect(function () {
       hI18n.helpers._date('someStrangeString')
-    }).to.throw("Invalid valid date passed to format");
+    }).to.throw(RangeError);
   });
 
   it('_date should return today’s date in Intl default format when called without parameter', function () {
@@ -482,10 +482,10 @@ describe('handlebars-i18n Tests', function () {
     assert.equal('12/17/1995', res);
   });
 
-  it('_date should return "12/1/95" when called with parameter "[2020,11,01] and specifying options"', function () {
+  it('_date should return "12/01/95" when called with parameter "[2020,11,01] and specifying options"', function () {
     i18next.changeLanguage('en');
     const res = hI18n.helpers._date('[1995,11,1]', {hash: {year: "2-digit", month: "2-digit", day: "2-digit"}});
-    assert.equal('12/1/95', res);
+    assert.equal('12/01/95', res);
   });
 
   it('_date should return "01.12.95" when called with parameter "[2020,11,01] and specifying options an language set to "de"', function () {
@@ -529,7 +529,7 @@ describe('handlebars-i18n Tests', function () {
     i18next.changeLanguage('en');
     const options = {hash: {unit: "second", hour: "2-digit", minute: "2-digit", second: "2-digit"}}
     const res = hI18n.helpers._dateAdd('December 17, 1995 02:00:00', 1, options);
-    assert.equal('02:00:01', res);
+    assert.equal('02:00:01 AM', res);
   });
 
   // -- Test for "minute" -- //
@@ -538,7 +538,7 @@ describe('handlebars-i18n Tests', function () {
     i18next.changeLanguage('en');
     const options = {hash: {unit: "minute", hour: "2-digit", minute: "2-digit", second: "2-digit"}}
     const res = hI18n.helpers._dateAdd('December 17, 1995 02:00:00', 1, options);
-    assert.equal('02:01:00', res);
+    assert.equal('02:01:00 AM', res);
   });
 
   // -- Test for "hour" -- //
@@ -547,7 +547,7 @@ describe('handlebars-i18n Tests', function () {
     i18next.changeLanguage('en');
     const options = {hash: {unit: "hour", hour: "2-digit", minute: "2-digit", second: "2-digit"}}
     const res = hI18n.helpers._dateAdd('December 17, 1995 02:00:00', 1, options);
-    assert.equal('03:00:00', res);
+    assert.equal('03:00:00 AM', res);
   });
 
   // -- Test for "day" -- //
@@ -566,7 +566,7 @@ describe('handlebars-i18n Tests', function () {
       }
     }
     const res = hI18n.helpers._dateAdd('December 17, 1995 02:00:00', 1, options);
-    assert.equal('December 18, 1995 at 02:00:00', res);
+    assert.equal('December 18, 1995 at 02:00:00 AM', res);
   });
 
   // -- Test for "week" -- //
@@ -585,7 +585,7 @@ describe('handlebars-i18n Tests', function () {
       }
     }
     const res = hI18n.helpers._dateAdd('December 17, 1995 02:00:00', 1, options);
-    assert.equal('December 24, 1995 at 02:00:00', res);
+    assert.equal('December 24, 1995 at 02:00:00 AM', res);
   });
 
   // -- Test for "month" -- //
@@ -604,7 +604,7 @@ describe('handlebars-i18n Tests', function () {
       }
     }
     const res = hI18n.helpers._dateAdd('December 17, 1995 02:00:00', 1, options);
-    assert.equal('January 17, 1996 at 02:00:00', res);
+    assert.equal('January 17, 1996 at 02:00:00 AM', res);
   });
 
   // -- Test for "quarter" -- //
@@ -623,7 +623,7 @@ describe('handlebars-i18n Tests', function () {
       }
     }
     const res = hI18n.helpers._dateAdd('December 17, 1995 02:00:00', 1, options);
-    assert.equal('March 17, 1996 at 02:00:00', res);
+    assert.equal('March 17, 1996 at 02:00:00 AM', res);
   });
 
   // -- Test for "year" -- //
@@ -642,7 +642,7 @@ describe('handlebars-i18n Tests', function () {
       }
     }
     const res = hI18n.helpers._dateAdd('December 17, 1995 02:00:00', 1, options);
-    assert.equal('December 17, 1996 at 02:00:00', res);
+    assert.equal('December 17, 1996 at 02:00:00 AM', res);
   });
 
 
@@ -653,20 +653,39 @@ describe('handlebars-i18n Tests', function () {
   it('expect _dateRel to throw error when called without parameter', function () {
     expect(function () {
       hI18n.helpers._dateRel()
-    }).to.throw('Invalid "number" argument: NaN');
+    }).to.throw(RangeError);
   });
 
   it('expect _dateRel to throw error when called with invalid date parameter', function () {
     expect(function () {
       hI18n.helpers._dateRel('someStrangeString')
-    }).to.throw('Invalid "number" argument: NaN');
+    }).to.throw(RangeError);
   });
 
-  it('expect _dateRel to throw error when called with non-existent language shortcode', function () {
-    i18next.changeLanguage('invalid');
+  // Use dedicated instances: the shared module-level instance carries
+  // options from earlier tests (e.g. supportedLngs), under which i18next
+  // falls back to another language instead of setting the given one.
+  function withLanguage(lng, fn) {
+    const isolatedI18n = i18next.createInstance();
+    isolatedI18n.init({lng: 'en', resources: {}});
+    isolatedI18n.changeLanguage(lng);
+    try {
+      return fn(HandlebarsI18n.init(null, isolatedI18n));
+    } finally {
+      HandlebarsI18n.init(null, i18next);
+    }
+  }
+
+  it('expect _dateRel to fall back to the default locale (like Intl) when called with an unknown language shortcode', function () {
+    const opts = {localeMatcher: "best fit", numeric: "always", style: "long", unit: "day"};
+    const res = withLanguage('invalid', (hbs) => hbs.helpers._dateRel(1, {hash: opts}));
+    assert.equal(new Intl.RelativeTimeFormat('invalid', opts).format(1, 'day'), res);
+  });
+
+  it('expect _dateRel to throw a RangeError when called with a malformed language tag', function () {
     expect(function () {
-      hI18n.helpers._dateRel(1, {hash: {localeMatcher: "best fit", numeric: "always", style: "long", unit: "day"}})
-    }).to.throw('No locale data passed');
+      withLanguage('en_US', (hbs) => hbs.helpers._dateRel(1, {hash: {unit: "day"}}));
+    }).to.throw(RangeError);
   });
 
   it('expect _dateRel to return \'in 1 hour\' when called with \'en\' and first parameter being 1', function () {
@@ -722,14 +741,14 @@ describe('handlebars-i18n Tests', function () {
     expect(function () {
       hI18n.helpers._dateDiff('someStrangeString', '1995-12-17T03:24:00')
     })
-      .to.throw('Invalid "number" argument: NaN');
+      .to.throw(RangeError);
   });
 
   it('expect _dateDiff to throw error when called with invalid 2. date parameter', function () {
     expect(function () {
       hI18n.helpers._dateDiff('1995-12-17T03:24:00', 'someStrangeString')
     })
-      .to.throw('Invalid "number" argument: NaN');
+      .to.throw(RangeError);
   });
 
   it('expect _dateDiff to return null when called with empty argument', function () {
@@ -894,7 +913,7 @@ describe('handlebars-i18n Tests', function () {
   it('expect _dateRange to return a locale formatted range when no separator is given', function () {
     i18next.changeLanguage('en');
     const res = hI18n.helpers._dateRange('2021-01-10', '2021-01-12', {hash: {}});
-    assert.equal('1/10/2021 – 1/12/2021', res);
+    assert.equal('1/10/2021\u2009–\u20091/12/2021', res);
   });
 
   it('expect _dateRange to join dates with a custom separator when given', function () {
@@ -907,7 +926,8 @@ describe('handlebars-i18n Tests', function () {
     i18next.changeLanguage('en');
     const hash = {hash: {month: 'long', day: 'numeric'}};
     const res = hI18n.helpers._dateRange('2021-01-10', '2021-01-12', hash);
-    assert.equal('January 10 – January 12', res);
+    // formatRange collapses the shared month
+    assert.equal('January 10\u2009–\u200912', res);
   });
 
   it('expect _dateRange to apply DateTimeFormat options together with a custom separator', function () {
@@ -1004,6 +1024,32 @@ describe('handlebars-i18n Tests', function () {
     i18next.changeLanguage('de');
     const res = hI18n.helpers._num(4000000, {hash: {minimumFractionDigits: 2}});
     assert.equal('4.000.000,00', res);
+  });
+
+  // -- options of the built-in Intl.NumberFormat (ignored or rejected by the former "intl" polyfill) -- //
+
+  it('_num should apply notation="compact"', function () {
+    i18next.changeLanguage('en');
+    const res = hI18n.helpers._num(1234567, {hash: {notation: 'compact'}});
+    assert.equal('1.2M', res);
+  });
+
+  it('_num should apply signDisplay="always"', function () {
+    i18next.changeLanguage('en');
+    const res = hI18n.helpers._num(5, {hash: {signDisplay: 'always'}});
+    assert.equal('+5', res);
+  });
+
+  it('_num should apply style="unit" with a unit', function () {
+    i18next.changeLanguage('en');
+    const res = hI18n.helpers._num(12, {hash: {style: 'unit', unit: 'kilometer'}});
+    assert.equal('12 km', res);
+  });
+
+  it('_num should apply roundingMode', function () {
+    i18next.changeLanguage('en');
+    const res = hI18n.helpers._num(2.9, {hash: {maximumFractionDigits: 0, roundingMode: 'floor'}});
+    assert.equal('2', res);
   });
 
 
@@ -1589,7 +1635,7 @@ describe('handlebars-i18n Private helper Function Tests (in production not expor
     const dateA = HandlebarsI18n.private.createDateObj('2021-01-10');
     const dateB = HandlebarsI18n.private.createDateObj('2021-01-12');
     const result = HandlebarsI18n.private.formatDateRange('en', {}, dateA, dateB, undefined);
-    expect(result).to.equal('1/10/2021 – 1/12/2021');
+    expect(result).to.equal('1/10/2021\u2009–\u20091/12/2021');
   });
 
   it('formatDateRange should join dates with a custom separator', () => {
@@ -1597,6 +1643,66 @@ describe('handlebars-i18n Private helper Function Tests (in production not expor
     const dateB = HandlebarsI18n.private.createDateObj('2021-01-12');
     const result = HandlebarsI18n.private.formatDateRange('en', {}, dateA, dateB, ' to ');
     expect(result).to.equal('1/10/2021 to 1/12/2021');
+  });
+
+});
+
+describe('handlebars-i18n with an i18next instance passed to init()', () => {
+
+  // A separate instance (as created by the consuming project) must be used
+  // by all helpers that read from i18next, instead of the module-level one.
+  const ownI18n = i18next.createInstance();
+  let hbs;
+
+  before(() => {
+    ownI18n.init({
+      lng: 'en',
+      resources: {
+        en: {translation: {greeting: 'Hello {{name}}', items: ['a', 'b'], onlyOwn: 'only in own instance'}},
+        de: {translation: {greeting: 'Hallo {{name}}'}}
+      }
+    });
+    hbs = HandlebarsI18n.init(Handlebars.create(), ownI18n);
+  });
+
+  after(() => {
+    // restore the module-level instance for any test that runs afterwards
+    HandlebarsI18n.init(null, i18next);
+  });
+
+  it('__ should translate with the passed instance', () => {
+    const res = hbs.compile('{{__ "greeting" name="World"}}')();
+    assert.equal(res, 'Hello World');
+  });
+
+  it('__ should return objects from the passed instance (returnObjects)', () => {
+    const res = hbs.compile('{{#each (__ "items")}}{{this}};{{/each}}')();
+    assert.equal(res, 'a;b;');
+  });
+
+  it('__fallback should resolve a fallback key with the passed instance', () => {
+    const res = hbs.compile('{{__fallback "missing" fallbackKey="greeting" name="Fallback"}}')();
+    assert.equal(res, 'Hello Fallback');
+  });
+
+  it('keyExists should check keys in the passed instance', () => {
+    assert.isTrue(hbs.helpers.keyExists('onlyOwn'));
+    assert.isFalse(hbs.helpers.keyExists('key1'));
+  });
+
+  it('_locale and localeIs should follow language changes of the passed instance', () => {
+    ownI18n.changeLanguage('de');
+    assert.equal(hbs.helpers._locale(), 'de');
+    assert.isTrue(hbs.helpers.localeIs('de'));
+    assert.equal(hbs.compile('{{__ "greeting" name="Welt"}}')(), 'Hallo Welt');
+    ownI18n.changeLanguage('en');
+  });
+
+  it('__ should not depend on the i18next version for values without characters escaped differently', () => {
+    // i18next 27 no longer escapes "/" as "&#x2F;" in interpolated values (v26 does);
+    // this is i18next's own behavior, so only version-independent output is asserted here.
+    const res = hbs.compile('{{__ "greeting" name="<b>"}}')();
+    assert.equal(res, 'Hello &lt;b&gt;');
   });
 
 });

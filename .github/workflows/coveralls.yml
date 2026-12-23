@@ -9,6 +9,12 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # the supported peer range is "^26.5.11 || ^27.0.0"
+        i18next: [26, 27]
+    name: test (i18next ${{ matrix.i18next }})
     steps:
 
       - uses: actions/checkout@v3
@@ -18,14 +24,23 @@ jobs:
         with:
           node-version: 22.x
 
-      - name: npm install, make test-coverage
+      - name: npm install
+        run: npm install
+
+      - name: Install i18next ${{ matrix.i18next }}
+        if: matrix.i18next != 27
+        run: npm install --no-save i18next@${{ matrix.i18next }}
+
+      - name: make test-coverage
         run: |
-          npm install
           npm run test:coverage
           sleep 2
 
+      - name: Type-check and run the TypeScript example
+        run: npm run example:ts
+
       - name: Report Coveralls (Linux)
-        if: startsWith(runner.os, 'Linux')
+        if: startsWith(runner.os, 'Linux') && matrix.i18next == 27
         run: curl -sL https://coveralls.io/coveralls-linux.tar.gz | tar -xz && ./coveralls
         env:
           COVERALLS_REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}

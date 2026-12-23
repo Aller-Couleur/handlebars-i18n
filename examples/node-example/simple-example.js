@@ -54,7 +54,6 @@ i18next
       }
     },
     lng: 'en',
-    compatibilityJSON: 'v4', // important: defines the JSON standard for plurals
     returnObjects: true // set to true if you want to loop over an array or objects of properties
   });
 

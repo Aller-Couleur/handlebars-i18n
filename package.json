@@ -1,12 +1,13 @@
 {
   "name": "handlebars-i18n",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "description": "handlebars-i18n adds internationalization to handlebars.js using i18next and Intl.",
   "main": "dist/handlebars-i18n.js",
   "types": "dist/handlebars-i18n.d.ts",
   "scripts": {
     "test": "NODE_ENV=TEST c8 mocha",
     "test:coverage": "npm run test && NODE_ENV=TEST c8 report --reporter=text-lcov > coverage/lcov.info",
+    "test:consumer": "bash scripts/consumer-smoke.sh",
     "compress": "gulp compress",
     "example:js": "cd examples/node-example && node simple-example.js",
     "example:ts": "cd examples/typescript && tsc && node index.js"
@@ -40,12 +41,12 @@
   "license": "MIT",
   "homepage": "https://github.com/aller-couleur/handlebars-i18n.git#readme",
   "peerDependencies": {
-    "intl": "^1.2.5"
+    "handlebars": "^4.7.10",
+    "i18next": "^26.5.11 || ^27.0.0"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",
     "@commitlint/config-conventional": "21.2.4",
-    "@types/intl": "^1.2.2",
     "@types/node": "^26.6.5",
     "c8": "^12.0.0",
     "chai": "^6.3.0",
@@ -55,16 +56,15 @@
     "gulp-rename": "2.1.0",
     "gulp-uglify": "3.0.2",
     "gulp-uglify-es": "3.0.0",
+    "handlebars": "^4.7.10",
     "html-entities": "^2.6.0",
+    "i18next": "^27.2.16",
     "mocha": "^12.0.3",
     "mocha-lcov-reporter": "^1.3.0",
     "nyc": "^18.0.0",
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "handlebars": "^4.7.10",
-    "i18next": "^26.5.11",
-    "intl": "^1.2.5",
     "relative-time-format": "^1.1.12"
   },
   "overrides": {

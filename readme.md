@@ -30,8 +30,15 @@ via [Intl](https://developer.mozilla.org/de/docs/Web/JavaScript/Reference/Global
 ## Install
 
 ```sh
-npm i handlebars-i18n
+npm i handlebars-i18n handlebars i18next
 ```
+
+`handlebars` and `i18next` are peer dependencies, supported in versions `^4.7.10` (handlebars) and
+`^26.5.11 || ^27.0.0` (i18next). handlebars-i18n uses the copies installed in your project, so the helpers are
+registered on the same Handlebars your templates are compiled with, and both share one set of types with your own code.
+npm 7+ and pnpm install missing peers automatically; with Yarn, add `handlebars` and `i18next` to your dependencies
+yourself. Handlebars versions below 4.7.10 are not supported, as 4.7.9 and 4.7.10 contain security fixes. Note that
+i18next 27 requires Node.js 22 or later; on older Node.js versions use i18next 26.
 
 ## Import
 
@@ -91,8 +98,7 @@ i18next.init({
       }
     }
   },
-  lng: "en",
-  compatibilityJSON: 'v4'
+  lng: "en"
 });
 ```
 
@@ -151,7 +157,7 @@ Finally use in template:
 
 :point_right: See the *examples folder* in the repo for more use cases and details.
 
-- Open `examples/browser-example/index.html` in your web browser to see an implementation with a simple UI.
+- Open [examples/browser-example/index.html](examples/browser-example/index.html) in your web browser to see an implementation with a simple UI.
 - Prompt `npm run example:js` from the root of this repo to log a very basic node example to console.
 - Prompt `npm run example:ts` to compile and log a typescript example.
 
@@ -181,12 +187,6 @@ npm i handlebars-i18n-cli --save-dev
 - [`_locale`](#_locale)
 - [`localeIs`](#localeis)
 
-**Numbers & prices**
-
-- [`_num`](#_num)
-- [`_percent`](#_percent)
-- [`_price`](#_price)
-
 **Dates**
 
 - [`_date`](#_date)
@@ -196,6 +196,12 @@ npm i handlebars-i18n-cli --save-dev
 - [`_dateRel`](#_daterel)
 - [`isFuture`](#isfuture)
 - [`isPast`](#ispast)
+
+**Numbers & prices**
+
+- [`_num`](#_num)
+- [`_percent`](#_percent)
+- [`_price`](#_price)
 
 ---
 
@@ -249,8 +255,6 @@ The i18next resource:
   }
 }, ...
 ```
-
-Note: For plurals to work, `compatibilityJSON: 'v4'` must be set in the i18next `init` options (it is the default in current i18next versions) — this option selects i18next’s JSON resource format, and `v4` resolves plural suffixes like `_one` / `_other` via `Intl.PluralRules` categories instead of the legacy `_plural` suffix used by `v2`/`v3`.
 
 **Override the globally selected language**
 
@@ -440,8 +444,8 @@ Outputs a date range string, formatted according to the language specific conven
 
 By default `_dateRange` relies on [`Intl.DateTimeFormat.prototype.formatRange`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatRange),
 which collapses the shared parts of both dates according to locale conventions (e.g. **Jan 10 – 12, 2021** instead of
-**Jan 10, 2021 – Jan 12, 2021**). In environments where `formatRange` is unavailable (such as the `intl` polyfill used
-as a fallback in Node), both dates are formatted individually and joined with a default separator (`" – "`) instead.
+**Jan 10, 2021 – Jan 12, 2021**). In environments where `formatRange` is unavailable (very old browsers), both dates
+are formatted individually and joined with a default separator (`" – "`) instead.
 
 An optional third argument lets you define a custom separator string. When given, both dates are always formatted
 individually (without collapsing) and joined with that separator:
