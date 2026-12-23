@@ -23,6 +23,12 @@
       globalThis.Intl, // built-in Intl (Node.js ships full ICU data since v13)
       RelativeTimeFormat,
       process?.env?.NODE_ENV === 'TEST');
+    // These look redundant, but Node.js detects the named exports of a CommonJS module
+    // by scanning its source text. Without them, `import { init } from "handlebars-i18n"`
+    // and `import * as HandlebarsI18n from "handlebars-i18n"` fail in ES modules.
+    module.exports.init = module.exports.init;
+    module.exports.configure = module.exports.configure;
+    module.exports.reset = module.exports.reset;
   } else if (typeof define === 'function' && define.amd)
     define(['Handlebars', 'i18next'], function (Handlebars, i18next) {
       return factory(Handlebars, i18next, globalThis.Intl);
