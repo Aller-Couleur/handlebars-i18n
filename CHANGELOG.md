@@ -172,11 +172,11 @@ No changes to the library code; documentation and package metadata only.
 
 No changes to the library code; documentation and development dependencies only.
 
-## [1.6.2](https://github.com/aller-couleur/handlebars-i18n/compare/7069227...v1.6.2) (2023-09-05)
+## [1.6.2](https://github.com/aller-couleur/handlebars-i18n/compare/v1.6.1...v1.6.2) (2023-09-05)
 
 No changes to the library code; documentation only, including a note on the ES6 import syntax ([#60](https://github.com/aller-couleur/handlebars-i18n/pull/60)).
 
-## [1.6.1](https://github.com/aller-couleur/handlebars-i18n/compare/v1.6.0...7069227) (2023-02-26)
+## [1.6.1](https://github.com/aller-couleur/handlebars-i18n/compare/v1.6.0...v1.6.1) (2023-02-26)
 
 
 ### Bug Fixes
@@ -261,3 +261,71 @@ No changes to the library code; documentation only, including a note on the ES6 
 ### Features
 
 * **semantic-release:** implement automatic releases ([fb88190](https://github.com/fwalzel/handlebars-i18n/commit/fb88190724aac1ea426caec533bed1dabc59d247))
+
+
+### Notes
+
+* No changes to the library code since 1.1.2.
+* The first automated release run also published a version 1.0.0, which was removed from npm shortly afterwards and cannot be installed.
+
+## [1.1.5](https://github.com/aller-couleur/handlebars-i18n/compare/40be801...1.1.5) (2021-04-22)
+
+
+### Dependencies
+
+* i18next `^20.2.1`; i18next 19 is no longer supported ([#22](https://github.com/aller-couleur/handlebars-i18n/pull/22))
+
+## [1.1.4](https://github.com/aller-couleur/handlebars-i18n/compare/72cbdb3...40be801) (2021-04-19)
+
+
+### Dependencies
+
+* i18next 20 is supported: `dependencies` allow `^19.8.4 || ^20.2.1`, `peerDependencies` require `^20.2.1`
+
+## [1.1.3](https://github.com/aller-couleur/handlebars-i18n/compare/18cff9c...72cbdb3) (2021-04-14)
+
+No changes to the library code; development dependencies pinned and automated dependency updates set up.
+
+## [1.1.2](https://github.com/aller-couleur/handlebars-i18n/compare/8aff4aa...18cff9c) (2021-03-04)
+
+No changes to the library code; documentation and package keywords only.
+
+## [1.1.1](https://github.com/aller-couleur/handlebars-i18n/compare/d21a44e...8aff4aa) (2021-02-25)
+
+No changes; 1.1.0 republished under a new version number.
+
+# [1.1.0](https://github.com/aller-couleur/handlebars-i18n/compare/4acbc78...d21a44e) (2021-02-25)
+
+
+### Features
+
+* custom formats: `configure()` takes an optional fourth argument that names a format, which templates select with `format="name"` (e.g. `{{_date myDate format="my-format"}}`)
+* new method `reset()`, which restores the default configuration
+* options are looked up in this order: options given in the template, the custom format, the configuration for the current language, the configuration for `"all"`
+
+
+### BREAKING CHANGES
+
+* renamed from handlebars-i18next to handlebars-i18n: the files are now `dist/handlebars-i18n.js` and `dist/handlebars-i18n.min.js`, and the browser global is `HandlebarsI18n` (was `HandlebarsI18next`)
+
+
+### Dependencies
+
+* i18next `^19.8.4` (was `^17.3.0`)
+* handlebars, i18next and intl are additionally listed as peer dependencies ([#3](https://github.com/aller-couleur/handlebars-i18n/pull/3))
+
+
+### Notes
+
+* Versions 1.0.2 and 1.0.3 were set in the repository but never published.
+
+## [1.0.1](https://www.npmjs.com/package/handlebars-i18n/v/1.0.1) (2020-06-02)
+
+First release on npm.
+
+
+### Features
+
+* helpers `__` (translation with i18next, options as hash arguments), `_locale`, `localeIs`, `_date`, `_num` and `_price`
+* `configure()` sets `DateTimeFormat`, `NumberFormat` and `PriceFormat` options per language or for `"all"` languages
+* runs in Node.js (CommonJS), with AMD, and in the browser (global `HandlebarsI18next`); includes a minified build
