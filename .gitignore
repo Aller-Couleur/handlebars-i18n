@@ -35,6 +35,9 @@ coverage
 # Devin Folder
 .devin
 
+# Claude Folder
+.claude
+
 # Bower dependency directory (https://bower.io/)
 bower_components
 
