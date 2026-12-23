@@ -1706,3 +1706,16 @@ describe('handlebars-i18n with an i18next instance passed to init()', () => {
   });
 
 });
+
+
+describe('ES module imports (issue #113)', function () {
+
+  it('init, configure and reset should be available as named exports', async () => {
+    const mod = await import('../dist/handlebars-i18n.js');
+    ['init', 'configure', 'reset'].forEach((name) => {
+      assert.isFunction(mod[name], name);
+      assert.strictEqual(mod[name], mod.default[name], name);
+    });
+  });
+
+});

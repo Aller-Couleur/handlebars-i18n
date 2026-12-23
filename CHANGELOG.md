@@ -1,3 +1,9 @@
+# Unreleased
+
+### Bug Fixes
+
+* **esm:** `import { init, configure, reset } from "handlebars-i18n"` and `import * as HandlebarsI18n from "handlebars-i18n"` now work in Node.js ES modules, as the type definitions declare. Previously they compiled with TypeScript under `module: "nodenext"`, but failed at runtime with `Named export 'init' not found` or `HandlebarsI18n.init is not a function` ([#113](https://github.com/aller-couleur/handlebars-i18n/issues/113))
+
 # [1.13.0](https://github.com/aller-couleur/handlebars-i18n/compare/v1.12.0...v1.13.0) (2026-12-23)
 
 ### Bug Fixes
