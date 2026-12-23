@@ -30,13 +30,15 @@ via [Intl](https://developer.mozilla.org/de/docs/Web/JavaScript/Reference/Global
 ## Install
 
 ```sh
-npm i handlebars-i18n i18next
+npm i handlebars-i18n handlebars i18next
 ```
 
-`i18next` is a peer dependency, supported in versions `^26.5.11 || ^27.0.0`. handlebars-i18n uses the i18next installed
-in your project, so it shares one copy (and one set of types) with your own code. npm 7+ and pnpm install the peer
-automatically when it is missing; with Yarn, add `i18next` to your dependencies yourself. Note that i18next 27 requires
-Node.js 22 or later; on older Node.js versions use i18next 26.
+`handlebars` and `i18next` are peer dependencies, supported in versions `^4.7.10` (handlebars) and
+`^26.5.11 || ^27.0.0` (i18next). handlebars-i18n uses the copies installed in your project, so the helpers are
+registered on the same Handlebars your templates are compiled with, and both share one set of types with your own code.
+npm 7+ and pnpm install missing peers automatically; with Yarn, add `handlebars` and `i18next` to your dependencies
+yourself. Handlebars versions below 4.7.10 are not supported, as 4.7.9 and 4.7.10 contain security fixes. Note that
+i18next 27 requires Node.js 22 or later; on older Node.js versions use i18next 26.
 
 ## Import
 

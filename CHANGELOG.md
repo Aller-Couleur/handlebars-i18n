@@ -4,11 +4,13 @@
 ### Bug Fixes
 
 * **deps:** `i18next` moved from `dependencies` to `peerDependencies` with range `^26.5.11 || ^27.0.0`. Projects on i18next 27 no longer get a second, nested copy of i18next 26, which broke the types of `init()` (TS2345) and could bind the helpers to a different i18next instance than the project's own ([#121](https://github.com/aller-couleur/handlebars-i18n/issues/121))
+* **deps:** `handlebars` moved from `dependencies` to `peerDependencies` with range `^4.7.10`. Projects with a handlebars version below 4.7.10 pinned no longer get a second, nested copy, on which `HandlebarsI18n.init()` (without arguments) registered the helpers, so templates failed with `Missing helper: "__"`, and whose global `Handlebars` type declarations conflicted with the project's own (TS6200)
 
 
 ### Notes
 
-* npm 7+ and pnpm install the peer dependency automatically; with Yarn, add `i18next` to your project's dependencies.
+* npm 7+ and pnpm install the peer dependencies automatically; with Yarn, add `handlebars` and `i18next` to your project's dependencies.
+* With handlebars pinned below 4.7.10, npm now stops the install with `ERESOLVE` instead of installing a second copy. Upgrade handlebars to 4.7.10 or later (a patch release with security fixes).
 * i18next 27 requires Node.js 22 or later. On older Node.js versions, keep using i18next 26.
 * With i18next 27, a `/` in an interpolated value is no longer escaped as `&#x2F;`. This is i18next's own default and follows the i18next version installed in your project.
 * `compatibilityJSON` was removed from the examples and the readme: i18next 27 no longer accepts it, and in i18next 26 it already had no effect.

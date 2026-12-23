@@ -7,6 +7,7 @@
   "scripts": {
     "test": "NODE_ENV=TEST c8 mocha",
     "test:coverage": "npm run test && NODE_ENV=TEST c8 report --reporter=text-lcov > coverage/lcov.info",
+    "test:consumer": "bash scripts/consumer-smoke.sh",
     "compress": "gulp compress",
     "example:js": "cd examples/node-example && node simple-example.js",
     "example:ts": "cd examples/typescript && tsc && node index.js"
@@ -40,6 +41,7 @@
   "license": "MIT",
   "homepage": "https://github.com/aller-couleur/handlebars-i18n.git#readme",
   "peerDependencies": {
+    "handlebars": "^4.7.10",
     "i18next": "^26.5.11 || ^27.0.0",
     "intl": "^1.2.5"
   },
@@ -56,6 +58,7 @@
     "gulp-rename": "2.1.0",
     "gulp-uglify": "3.0.2",
     "gulp-uglify-es": "3.0.0",
+    "handlebars": "^4.7.10",
     "html-entities": "^2.6.0",
     "i18next": "^27.2.16",
     "mocha": "^12.0.3",
@@ -64,7 +67,6 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "handlebars": "^4.7.10",
     "intl": "^1.2.5",
     "relative-time-format": "^1.1.12"
   },

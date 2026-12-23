@@ -39,6 +39,11 @@ jobs:
       - name: Type-check and run the TypeScript example
         run: npm run example:ts
 
+      - name: Consumer smoke test (one copy of each peer dependency)
+        run: npm run test:consumer
+        env:
+          I18NEXT_VERSION: ${{ matrix.i18next }}
+
       - name: Report Coveralls (Linux)
         if: startsWith(runner.os, 'Linux') && matrix.i18next == 27
         run: curl -sL https://coveralls.io/coveralls-linux.tar.gz | tar -xz && ./coveralls
